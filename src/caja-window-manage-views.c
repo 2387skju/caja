@@ -673,6 +673,24 @@ caja_window_slot_open_location_full (CajaWindowSlot *slot,
         }
     }
 
+    // Only for spatial window:
+    //  This is a fix for calling caja_window_go_to() in spatial window mode.
+    //  There calling window is often just a dummy. E.g. when starting via Bookmark.
+    //  These dummy should be destroyed. Otherwise we collect tons of invisible empty window.
+    //  You may see them after end your session, and storing it in a session-state file.
+    //  So, in other words: I dont understand the intention of the next big if-block:
+    //  Why should this called only, when flag is set. This should be called everytime, I think.
+    if ( old_location == NULL)
+    {
+        if (CAJA_IS_SPATIAL_WINDOW (window))
+        { //not needed:  && !CAJA_IS_DESKTOP_WINDOW (window)
+            if (!gtk_widget_get_visible (GTK_WIDGET (window)))
+            {
+                caja_window_close (window);
+            }
+        }
+    }
+
     if (target_slot == NULL)
     {
         if (target_window == window)
