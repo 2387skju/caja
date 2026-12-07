@@ -92,6 +92,7 @@ caja_connect_server_dialog_display_location_async (CajaConnectServerDialog *self
     							  NULL);
     }
 
+    //@TODO: in spatial window: produces probable a dangling invisible window
     caja_window_go_to_full (window, location,
     			    window_go_to_cb, self);
 }

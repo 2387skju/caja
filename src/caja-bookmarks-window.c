@@ -581,6 +581,7 @@ open_selected_bookmark (gpointer user_data, GdkScreen *screen)
     if (CAJA_IS_NAVIGATION_WINDOW (user_data))
     {
         window = user_data;
+        caja_window_go_to (window, location);
     }
     else if (CAJA_IS_SPATIAL_WINDOW (user_data))
     {
@@ -590,10 +591,12 @@ open_selected_bookmark (gpointer user_data, GdkScreen *screen)
                                                       location,
                                                       screen,
                                                       NULL);
+        caja_window_go_to_tab (window, location);
     } else { /* window that opened bookmarks window has been closed */
         if (parent_is_browser_window || g_settings_get_boolean (caja_preferences, CAJA_PREFERENCES_ALWAYS_USE_BROWSER)) {
             window = caja_application_create_navigation_window (application,
                      screen);
+            caja_window_go_to (window, location);
         }
         else
         {
@@ -603,10 +606,9 @@ open_selected_bookmark (gpointer user_data, GdkScreen *screen)
                                                           location,
                                                           screen,
                                                           NULL);
+            caja_window_go_to_tab (window, location);
         }
     }
-
-    caja_window_go_to (window, location);
 
     g_object_unref (location);
 }

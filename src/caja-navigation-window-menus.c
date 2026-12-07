@@ -638,7 +638,7 @@ action_folder_window_callback (GtkAction *action,
              gtk_window_get_screen (GTK_WINDOW (current_window)),
              NULL);
 
-    caja_window_go_to (window, current_location);
+    caja_window_go_to (window, current_location); //@TODO: in spatial window: produces probable a dangling invisible window
 
     if (current_location != NULL)
     {
@@ -749,7 +749,7 @@ action_show_hide_search_callback (GtkAction *action,
             location = g_file_new_for_path (g_get_home_dir ());
         }
 
-        caja_window_go_to (CAJA_WINDOW (window), location);
+        caja_window_go_to (CAJA_WINDOW (window), location);  //@TODO: in spatial window: produces probable a dangling invisible window
         g_object_unref (location);
 
         caja_navigation_window_hide_search (window);

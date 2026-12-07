@@ -248,6 +248,7 @@ open_window (CajaApplication *application,
     if (browser_window ||g_settings_get_boolean (caja_preferences, CAJA_PREFERENCES_ALWAYS_USE_BROWSER)) {
         window = caja_application_create_navigation_window (application,
                  screen);
+        caja_window_go_to (window, location);
     } else {
         window = caja_application_get_spatial_window (application,
                  NULL,
@@ -255,9 +256,8 @@ open_window (CajaApplication *application,
                  location,
                  screen,
                  NULL);
+        caja_window_go_to_tab (window, location);
     }
-
-    caja_window_go_to (window, location);
 
     if (geometry != NULL && !gtk_widget_get_visible (GTK_WIDGET (window))) {
         /* never maximize windows opened from shell if a
@@ -307,7 +307,11 @@ open_tabs (CajaApplication *application,
     /* open all locations */
     uri = g_file_get_uri (locations[0]);
     g_debug ("Opening new tab at uri %s\n", uri);
-    caja_window_go_to (window, locations[0]);
+    if (browser_window ||g_settings_get_boolean (caja_preferences, CAJA_PREFERENCES_ALWAYS_USE_BROWSER)) {
+      caja_window_go_to (window, locations[0]);
+    } else {
+      caja_window_go_to_tab (window, locations[0]);
+    }
     g_free (uri);
     for (i = 1; i < n_files; i++) {
         /* open tabs in reverse order because each
@@ -1366,6 +1370,7 @@ autorun_show_window (GMount *mount, gpointer user_data)
     if (g_settings_get_boolean (caja_preferences, CAJA_PREFERENCES_ALWAYS_USE_BROWSER)) {
         window = caja_application_create_navigation_window (application,
                                                             gdk_screen_get_default ());
+        caja_window_go_to (window, location);
     }
     else
     {
@@ -1375,9 +1380,8 @@ autorun_show_window (GMount *mount, gpointer user_data)
                                                       location,
                                                       gdk_screen_get_default (),
                                                       NULL);
+        caja_window_go_to_tab (window, location);
     }
-
-    caja_window_go_to (window, location);
 
     g_object_unref (location);
 }
@@ -1897,7 +1901,7 @@ caja_application_load_session (CajaApplication *application)
                     window = caja_application_get_spatial_window (application, NULL, NULL,
                                                                   location, gdk_screen_get_default (),
                                                                   NULL);
-                    caja_window_go_to (window, location);
+                    caja_window_go_to_tab (window, location);
                     g_object_unref (location);
                 }
                 else

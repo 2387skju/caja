@@ -925,7 +925,7 @@ action_search_callback (GtkAction *action,
 
     uri = caja_search_directory_generate_new_uri ();
     f = g_file_new_for_uri (uri);
-    caja_window_go_to (window, f);
+    caja_window_go_to (window, f); //@TODO: in spatial window: produces probable a dangling invisible window
     g_object_unref (f);
     g_free (uri);
 }

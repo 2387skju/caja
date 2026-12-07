@@ -72,7 +72,7 @@ open_current_location (CajaLocationDialog *dialog)
 
     user_location = gtk_editable_get_chars (GTK_EDITABLE (dialog->details->entry), 0, -1);
     location = g_file_parse_name (user_location);
-    caja_window_go_to (dialog->details->window, location);
+    caja_window_go_to (dialog->details->window, location); //@TODO: in spatial window: produces probable a dangling invisible window
     g_object_unref (location);
     g_free (user_location);
 }
