@@ -1598,8 +1598,7 @@ caja_application_get_session_data (CajaApplication *self)
         slots = caja_window_get_slots (window);
         active_slot = caja_window_get_active_slot (window);
 
-        /* store one slot as window location. Otherwise
-         * older Caja versions will bail when reading the file. */
+        /* skip desktop */
         tmp = caja_window_slot_get_location_uri (active_slot);
 
         if (eel_uri_is_desktop (tmp)) {
@@ -1610,6 +1609,7 @@ caja_application_get_session_data (CajaApplication *self)
 
         win_node = xmlNewChild (root_node, NULL, (const xmlChar *) "window", NULL);
 
+        // for spatial windows only:
         xmlNewProp (win_node, (const xmlChar *) "location", (const xmlChar *) tmp);
         g_free (tmp);
 
@@ -1797,13 +1797,6 @@ caja_application_load_session (CajaApplication *application)
                 }
 
                 location_uri = xmlGetProp (node, (const xmlChar *) "location");
-                if (location_uri == NULL)
-                {
-                    g_message ("empty location node while parsing session data");
-                    bail = TRUE;
-                    xmlFree (type);
-                    continue;
-                }
 
                 if (xmlStrcmp (type, (const xmlChar *) "navigation") == 0)
                 {
@@ -1883,16 +1876,16 @@ caja_application_load_session (CajaApplication *application)
                         }
                     }
 
-                    if (i == 0)
-                    {
-                        /* This may be an old session file */
-                        location = g_file_new_for_uri ((const char *) location_uri);
-                        caja_window_slot_open_location (window->details->active_pane->active_slot, location, FALSE);
-                        g_object_unref (location);
-                    }
                 }
                 else if (xmlStrcmp (type, (const xmlChar *) "spatial") == 0)
                 {
+                    if (location_uri == NULL)
+                    {
+                        g_message ("empty location node while parsing session data");
+                        bail = TRUE;
+                        xmlFree (type);
+                        continue;
+                    }
                     location = g_file_new_for_uri ((const char *) location_uri);
                     window = caja_application_get_spatial_window (application, NULL, NULL,
                                                                   location, gdk_screen_get_default (),
