@@ -605,14 +605,25 @@ caja_window_slot_open_location_full (CajaWindowSlot *slot,
             (window->application,
              gtk_window_get_screen (GTK_WINDOW (window)));
     } else {
-        target_window = caja_application_get_spatial_window
-            (window->application,
-             window,
-             NULL,
-             location,
-             gtk_window_get_screen (GTK_WINDOW (window)),
-             &existing);
+        if ( old_location == NULL  && !gtk_widget_get_visible (GTK_WIDGET (window)))
+        {
+            // no need to create a new window
+            // old_location == NULL, means also: non existing spatial window
+            target_window = window; // leaks only 4KiB
+            existing = TRUE;
+        }
+        else
+        {
+            target_window = caja_application_get_spatial_window
+                (window->application,
+                 window,
+                 NULL,
+                 location,
+                 gtk_window_get_screen (GTK_WINDOW (window)),
+                 &existing);
+         }
     }
+
 
     /* if the spatial window is already showing, present it and set the
      * new selection, if present.
@@ -629,6 +640,11 @@ caja_window_slot_open_location_full (CajaWindowSlot *slot,
         /* call the callback successfully */
         if (callback != NULL) {
             callback (window, NULL, user_data);
+        }
+
+        if (old_location)
+        {
+            g_object_unref (old_location);
         }
 
         return;
