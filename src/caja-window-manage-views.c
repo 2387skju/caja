@@ -612,7 +612,14 @@ caja_window_slot_open_location_full (CajaWindowSlot *slot,
              location,
              gtk_window_get_screen (GTK_WINDOW (window)),
              &existing);
+        //close dummy windows, because we just created new window
+        // @TODO:(But new creating window should be mostly not needed, at least in first tests. So, reuse sould be a bedder option)
+        if ( old_location == NULL  && !gtk_widget_get_visible (GTK_WIDGET (window)))
+        {
+           caja_window_close (window); // leaks only 4KiB
+        }
     }
+
 
     /* if the spatial window is already showing, present it and set the
      * new selection, if present.
@@ -629,6 +636,11 @@ caja_window_slot_open_location_full (CajaWindowSlot *slot,
         /* call the callback successfully */
         if (callback != NULL) {
             callback (window, NULL, user_data);
+        }
+
+        if (old_location)
+        {
+            g_object_unref (old_location);
         }
 
         return;
