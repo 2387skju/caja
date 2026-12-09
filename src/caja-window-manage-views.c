@@ -584,7 +584,7 @@ caja_window_slot_open_location_full (CajaWindowSlot *slot,
              * the target is a navigation.
              */
             target_navigation = TRUE;
-        } else if (is_navigation) {
+        } else if (is_navigation || old_location == NULL) {
             target_same = TRUE;
         }
         break;
@@ -614,6 +614,7 @@ caja_window_slot_open_location_full (CajaWindowSlot *slot,
              &existing);
     }
 
+
     /* if the spatial window is already showing, present it and set the
      * new selection, if present.
      */
@@ -629,6 +630,11 @@ caja_window_slot_open_location_full (CajaWindowSlot *slot,
         /* call the callback successfully */
         if (callback != NULL) {
             callback (window, NULL, user_data);
+        }
+
+        if (old_location)
+        {
+            g_object_unref (old_location);
         }
 
         return;
