@@ -682,6 +682,18 @@ caja_window_slot_open_location_full (CajaWindowSlot *slot,
         else
         {
             target_slot = target_window->details->active_pane->active_slot;
+
+            // Destory un-needed invisible dummy-windows (only? for spatial mode relevant).
+            if ( old_location == NULL  )
+            { 
+                //if (CAJA_IS_SPATIAL_WINDOW (window) && !CAJA_IS_DESKTOP_WINDOW (window)))  // no need to limit
+                //{
+                    if (!gtk_widget_get_visible (GTK_WIDGET (window)))
+                    { 
+                        caja_window_close (window);
+                    }
+                //}
+            }
         }
     }
 
