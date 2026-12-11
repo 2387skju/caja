@@ -1790,7 +1790,7 @@ caja_application_load_session (CajaApplication *application)
                 type = xmlGetProp (node, (const xmlChar *) "type");
                 if (type == NULL)
                 {
-                    g_message ("empty type node while parsing session data");
+                    g_message ("missing type node while parsing session data");
                     bail = TRUE;
                     continue;
                 }
@@ -1878,10 +1878,11 @@ caja_application_load_session (CajaApplication *application)
                 }
                 else if (xmlStrcmp (type, (const xmlChar *) "spatial") == 0)
                 {
-                    if (location_uri == NULL)
+                    if (location_uri == NULL || *location_uri == '\0')
                     {
                         g_message ("empty location node while parsing session data");
                         bail = TRUE;
+                        xmlFree (location_uri);
                         xmlFree (type);
                         continue;
                     }
