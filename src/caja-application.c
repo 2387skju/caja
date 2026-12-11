@@ -1797,7 +1797,7 @@ caja_application_load_session (CajaApplication *application)
                 }
 
                 location_uri = xmlGetProp (node, (const xmlChar *) "location");
-                if (location_uri == NULL)
+                if (location_uri == NULL || *location_uri == '\0')
                 {
                     g_message ("empty location node while parsing session data");
                     bail = TRUE;
