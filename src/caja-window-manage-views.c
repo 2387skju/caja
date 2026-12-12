@@ -696,6 +696,16 @@ caja_window_slot_open_location_full (CajaWindowSlot *slot,
         return;
     }
 
+    /* Destory invisible, so unneded dummy windows:
+       Relevant in spatial mode, when e.g. open bookmarks from panel: Bug #1876
+       There might be bedder ways to fix this.
+       */
+    if ( old_location == NULL && target_window != window && !gtk_widget_get_visible (GTK_WIDGET (window)))
+    {
+        g_message("variante 7: by caja_window_closed");
+        caja_window_close (window);
+    }
+
     begin_location_change (target_slot, location, old_location, new_selection,
                            (is_desktop && target_same) ? CAJA_LOCATION_CHANGE_RELOAD : CAJA_LOCATION_CHANGE_STANDARD, 0, NULL, callback, user_data);
 
