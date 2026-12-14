@@ -1606,11 +1606,9 @@ caja_application_get_session_data (CajaApplication *self)
             g_free (tmp);
             continue;
         }
+        g_free (tmp);
 
         win_node = xmlNewChild (root_node, NULL, (const xmlChar *) "window", NULL);
-
-        xmlNewProp (win_node, (const xmlChar *) "location", (const xmlChar *) tmp); // used for spatial windows only
-        g_free (tmp);
 
         xmlNewProp (win_node, (const xmlChar *) "type", CAJA_IS_NAVIGATION_WINDOW (window) ? (const xmlChar *) "navigation" : (const xmlChar *) "spatial");
 
@@ -1795,8 +1793,6 @@ caja_application_load_session (CajaApplication *application)
                     continue;
                 }
 
-                location_uri = xmlGetProp (node, (const xmlChar *) "location");
-
                 if (xmlStrcmp (type, (const xmlChar *) "navigation") == 0)
                 {
                     xmlChar *geometry;
@@ -1878,20 +1874,30 @@ caja_application_load_session (CajaApplication *application)
                 }
                 else if (xmlStrcmp (type, (const xmlChar *) "spatial") == 0)
                 {
-                    if (location_uri == NULL || *location_uri == '\0')
-                    {
-                        g_message ("empty location node while parsing session data");
-                        bail = TRUE;
-                        xmlFree (location_uri);
-                        xmlFree (type);
-                        continue;
-                    }
-                    location = g_file_new_for_uri ((const char *) location_uri);
-                    window = caja_application_get_spatial_window (application, NULL, NULL,
-                                                                  location, gdk_screen_get_default (),
-                                                                  NULL);
-                    caja_window_go_to (window, location);
-                    g_object_unref (location);
+
+                    slot_node = node->children;
+                    if (slot_node != NULL)
+                        {
+                            if (slot_node->name && xmlStrcmp (slot_node->name, (const xmlChar *) "slot") == 0)
+                            {
+                                xmlChar *slot_uri;
+
+                                slot_uri = xmlGetProp (slot_node, (const xmlChar *) "location");
+                                if (slot_uri != NULL)
+                                {
+                                    CajaWindowSlot *slot;
+
+                                    location = g_file_new_for_uri ((const char *) slot_uri);
+                                    window = caja_application_get_spatial_window (application, NULL, NULL,
+                                                                                  location, gdk_screen_get_default (),
+                                                                                  NULL);
+                                    caja_window_go_to (window, location);
+                                    g_object_unref (location);
+                                }
+                                xmlFree (slot_uri);
+                            }
+                        }
+
                 }
                 else
                 {
@@ -1900,7 +1906,6 @@ caja_application_load_session (CajaApplication *application)
                 }
 
                 xmlFree (type);
-                xmlFree (location_uri);
             }
             else
             {
