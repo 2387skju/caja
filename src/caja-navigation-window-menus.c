@@ -923,7 +923,7 @@ static const GtkToggleActionEntry navigation_toggle_entries[] =
         /* is_active */            TRUE
     },
     /* name, icon name */    { "Search", "edit-find",
-        /* label, accelerator */   N_("_Search for Files..."),
+        /* label, accelerator */   N_("_Search for Files..."), "<control>F"
         /* Accelerator is in ShowSearch */"",
         /* tooltip */              N_("Search documents and folders by name"),
         G_CALLBACK (action_show_hide_search_callback),
